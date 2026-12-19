@@ -1,4 +1,4 @@
-"""Compare a grid transport solver against continuous random walks in a homogeneous optical slab."""
+"""Collision probabilities and photon histories for a homogeneous slab."""
 
 from .solver import deterministic, refinement, transition, walk
 

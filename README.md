@@ -1,28 +1,24 @@
 # Optical slab transport benchmark
 
-An isotropic source at the midpoint of a homogeneous slab emits light in random directions. Each history ends in absorption or escape through one of two open faces. The benchmark compares a discrete collision balance with a continuous random walk.
-
-## Run both solvers
+A photon starts halfway through a homogeneous slab and travels in a random direction. At each collision it either scatters isotropically or gets absorbed. A photon that reaches either face escapes.
 
 ```sh
 python -m pip install -e .
 python slab.py --check --profile results/profile.csv --refinement results/convergence.csv
-python -m unittest discover -v
 ```
 
-Use Python 3.9 or later. The installed command is `optical-slab-transport-benchmark`. Change the thickness, extinction coefficient and scattering probability with `--thickness`, `--extinction` and `--albedo`. The default simulation uses 50,000 independent histories and seed 194.
+The default slab has thickness 3, extinction coefficient 1 and albedo 0.75. Here are the results for 61 cells and 50,000 photon histories (seed 194).
 
-## What to check
+| Outcome | Grid | Random walk |
+| --- | ---: | ---: |
+| Absorbed | 0.683834 | 0.68568 |
+| Leaves through the left face | 0.158083 | 0.15702 |
+| Leaves through the right face | 0.158083 | 0.15730 |
 
-The deterministic solver integrates each flight probability over a destination cell, then places the next emission at its center. It uses an odd number of cells so the source lies at a center. The continuous walk samples flight lengths and directions independently of the grid.
+The grid solver integrates flight probabilities over each cell, then restarts scattered photons at the cell center. The walk keeps the actual collision locations. The 95% Wilson intervals printed alongside the estimates measure sampling error in the walk. The [grid refinement results](notes.md) give a sense of the error from using cell centers.
 
-- Each column of the collision matrix plus its two exit probabilities should sum to one.
-- At zero albedo, the probability of leaving through one particular face equals half the exponential integral E₂ at half the optical thickness.
-- At unit albedo with a centered source, the two faces each receive half the emitted light.
-- The printed 95% Wilson intervals describe simulation uncertainty for each outcome. Mesh error is a separate quantity.
+`profile.csv` records the expected number of collisions in each cell per emitted photon. Use an odd `--cells` value so the source falls at a cell center. To change the slab, set `--thickness`, `--extinction` and `--albedo`.
 
-The profile records expected collisions per cell per emitted photon. The refinement CSV tracks the largest change in any of the three probabilities from one grid to the next. The default grids have 15, 31, 61 and 121 cells. Override them with `--grids 21 41 81 161`.
+`--check` tests probability conservation and the two limits of pure absorption and pure scattering. Run `python -m unittest discover -v` for the full test suite.
 
-The current solver assumes one material. A two-material extension would need to preserve optical distance across the interface in the random walk and in the collision integrals. The homogeneous case gives a check when both materials are identical.
-
-The [MIT license](LICENSE) covers the code.
+The installed command is `optical-slab-transport-benchmark` (Python 3.9+). See the [MIT license](LICENSE).

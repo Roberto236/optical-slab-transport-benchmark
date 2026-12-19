@@ -6,7 +6,11 @@ LABELS = ("absorbed", "left_exit", "right_exit")
 
 
 def transition(thickness, cells, extinction):
-    """Return cell centers, collision probabilities by source column, and escape tails."""
+    """Return cell centers, the collision matrix and both escape probabilities.
+
+    Column j gives the next collision probabilities for a flight starting
+    at the center of cell j. The two escape arrays use the same source index.
+    """
     validate_slab(thickness, extinction, 0)
     if not isinstance(cells, (int, np.integer)) or cells < 1:
         raise ValueError("cells must be a positive integer")
