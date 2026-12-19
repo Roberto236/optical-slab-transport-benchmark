@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=66"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "optical-slab-transport-benchmark"
+version = "0.1.0"
+description = "Compare a grid transport solver against continuous random walks in a homogeneous optical slab."
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.9"
+dynamic = ["dependencies"]
+
+[project.scripts]
+optical-slab-transport-benchmark = "slab_transport.cli:main"
+
+[tool.setuptools]
+packages = ["slab_transport"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.ruff]
+line-length = 100
